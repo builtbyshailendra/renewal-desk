@@ -1,0 +1,31 @@
+rule_files: [alerts.yaml]
+evaluation_interval: 10m
+tests:
+  - interval: 10m
+    input_series:
+      - { series: renewal_desk_contracts_to_review, values: "5x200" }
+      - { series: renewal_desk_unreviewed_due_30_days, values: "2x200" }
+      - { series: renewal_desk_undecided_due_14_days, values: "0x20 1x200" }
+      - { series: renewal_desk_oldest_message_seconds, values: "0+600x200" }
+      - { series: 'renewal_desk_requests_total{code="200"}', values: "0+97x200" }
+      - { series: 'renewal_desk_requests_total{code="500"}', values: "0+3x200" }
+    alert_rule_test:
+      - { eval_time: 23h, alertname: DeadlineNearAndNobodyChecked, exp_alerts: [] }
+      - eval_time: 25h
+        alertname: DeadlineNearAndNobodyChecked
+        exp_alerts: [{ exp_labels: { severity: ticket }, exp_annotations: { summary: "2 contracts have a deadline within 30 days and nobody has checked them" } }]
+      - { eval_time: 3h, alertname: DeadlineVeryNearAndNotDecided, exp_alerts: [] }
+      - eval_time: 6h
+        alertname: DeadlineVeryNearAndNotDecided
+        exp_alerts: [{ exp_labels: { severity: page }, exp_annotations: { summary: "1 confirmed contracts have a deadline within 14 days and no approved decision" } }]
+      - { eval_time: 50m, alertname: LettersNotGoingOut, exp_alerts: [] }
+      - eval_time: 90m
+        alertname: LettersNotGoingOut
+        exp_alerts: [{ exp_labels: { severity: page }, exp_annotations: { summary: "A message has waited over an hour for the mail gateway" } }]
+      - { eval_time: 2h, alertname: NoDataFromRenewalDesk, exp_alerts: [] }
+  - interval: 10m
+    input_series: [{ series: something_else, values: "1x20" }]
+    alert_rule_test:
+      - eval_time: 30m
+        alertname: NoDataFromRenewalDesk
+        exp_alerts: [{ exp_labels: { severity: page }, exp_annotations: { summary: "Prometheus gets no numbers from Renewal Desk" } }]

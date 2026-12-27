@@ -1,0 +1,57 @@
+# The whole thing on one machine: `docker compose up --build`, then http://localhost:8000
+# Sign in as ana (reviewer), ben (approver) or cho (reader), password "demo".
+name: renewal-desk
+
+x-app: &app
+  build: .
+  image: renewal-desk:local
+  environment: &env
+    DATABASE_URL: postgresql://renewal:renewal@db:5432/renewal
+    SECRET: only-for-this-local-demo-not-for-real-use
+    USERS: ana:reviewer:demo,ben:approver:demo,cho:reader:demo
+    READER: rules
+    MAIL_URL: http://mail:9000/messages
+  read_only: true
+  tmpfs: [/tmp]
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+
+services:
+  db:
+    image: postgres:16
+    environment: { POSTGRES_USER: renewal, POSTGRES_PASSWORD: renewal, POSTGRES_DB: renewal }
+    volumes: [data:/var/lib/postgresql/data]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U renewal"], interval: 3s, timeout: 3s, retries: 20 }
+
+  # Fetches the public contracts once.
+  contracts:
+    image: alpine/git:v2.47.1
+    volumes: [cuad:/cuad]
+    entrypoint: ["sh", "-c", "[ -f /cuad/CUADv1.json ] || { git clone --depth 1 https://github.com/TheAtticusProject/cuad /tmp/c && unzip -o /tmp/c/data.zip -d /cuad; }"]
+
+  setup:
+    <<: *app
+    command: ["sh", "-c", "python -m renewal_desk migrate && python -m renewal_desk load /cuad && python -m renewal_desk register /data/register.csv && python -m renewal_desk remind"]
+    volumes: ["cuad:/cuad:ro", "./data:/data:ro"]
+    depends_on:
+      db: { condition: service_healthy }
+      contracts: { condition: service_completed_successfully }
+
+  web:
+    <<: *app
+    ports: ["127.0.0.1:8000:8000"]
+    depends_on: { setup: { condition: service_completed_successfully } }
+
+  worker:
+    <<: *app
+    command: ["python", "-m", "renewal_desk", "work"]
+    depends_on: { setup: { condition: service_completed_successfully } }
+
+  # Stands in for the customer's mail gateway and prints what it gets: `docker compose logs mail`
+  mail:
+    <<: *app
+    command: ["python", "scripts/mail_stub.py"]
+
+volumes:
+  data:
+  cuad:

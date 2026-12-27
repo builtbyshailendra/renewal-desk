@@ -1,0 +1,20 @@
+{
+ "date": "2026-12-27",
+ "note": "The first and only run on the locked contracts before anything was changed. The answer key was written before the run, from the lawyers' marks. SHA-256 of the frozen code starts: reader.py 85d0c1200787, terms.py 21502d85c34d, finder.py 257c218f40a3, passages.py 8569efefcd19.",
+ "contracts": 195,
+ "automatic_found": {"right": 39, "of": 42, "share": 0.929},
+ "false_alarms": {"right": 1, "of": 153, "share": 0.007},
+ "clear_and_right": {"right": 10, "of": 15, "share": 0.667},
+ "filled_in_right": {
+  "every": {"right": 36, "of": 40, "share": 0.9},
+  "notice": {"right": 28, "of": 32, "share": 0.875},
+  "first_term": {"right": 28, "of": 35, "share": 0.8},
+  "start": {"right": 23, "of": 35, "share": 0.657}
+ },
+ "wrong_but_clear": [
+  "Took the signing date, but the term started on another date (3 contracts)",
+  "Missed that \"sixty 90 days\" contradicts itself (1)",
+  "Missed that the contract renews only once (1)"
+ ],
+ "on_development_contracts": "27 of 27 readings without a doubt were right, which is why this run mattered"
+}

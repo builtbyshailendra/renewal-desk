@@ -1,0 +1,29 @@
+# Every alert is about something the customer would lose money or trust over. What to do about each one is in docs/runbook.md.
+groups:
+  - name: renewal-desk
+    rules:
+      - alert: DeadlineNearAndNobodyChecked
+        expr: max(renewal_desk_unreviewed_due_30_days) > 0
+        for: 24h
+        labels: { severity: ticket }
+        annotations: { summary: "{{ $value }} contracts have a deadline within 30 days and nobody has checked them" }
+      - alert: DeadlineVeryNearAndNotDecided
+        expr: max(renewal_desk_undecided_due_14_days) > 0
+        for: 1h
+        labels: { severity: page }
+        annotations: { summary: "{{ $value }} confirmed contracts have a deadline within 14 days and no approved decision" }
+      - alert: LettersNotGoingOut
+        expr: max(renewal_desk_oldest_message_seconds) > 3600
+        for: 10m
+        labels: { severity: page }
+        annotations: { summary: "A message has waited over an hour for the mail gateway" }
+      - alert: ErrorsForUsers
+        expr: sum(rate(renewal_desk_requests_total{code=~"5.."}[10m])) / sum(rate(renewal_desk_requests_total[10m])) > 0.02
+        for: 10m
+        labels: { severity: page }
+        annotations: { summary: "More than 2% of requests are failing" }
+      - alert: NoDataFromRenewalDesk
+        expr: absent(renewal_desk_contracts_to_review)
+        for: 10m
+        labels: { severity: page }
+        annotations: { summary: "Prometheus gets no numbers from Renewal Desk" }

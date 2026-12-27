@@ -1,0 +1,162 @@
+{
+ "contracts": 195,
+ "finder": {
+  "Renewal Term": {
+   "top_1": {
+    "right": 61,
+    "of": 64,
+    "share": 0.953
+   },
+   "top_3": {
+    "right": 64,
+    "of": 64,
+    "share": 1.0
+   },
+   "top_5": {
+    "right": 64,
+    "of": 64,
+    "share": 1.0
+   }
+  },
+  "Notice Period To Terminate Renewal": {
+   "top_1": {
+    "right": 37,
+    "of": 41,
+    "share": 0.902
+   },
+   "top_3": {
+    "right": 39,
+    "of": 41,
+    "share": 0.951
+   },
+   "top_5": {
+    "right": 41,
+    "of": 41,
+    "share": 1.0
+   }
+  },
+  "Expiration Date": {
+   "top_1": {
+    "right": 146,
+    "of": 157,
+    "share": 0.93
+   },
+   "top_3": {
+    "right": 154,
+    "of": 157,
+    "share": 0.981
+   },
+   "top_5": {
+    "right": 155,
+    "of": 157,
+    "share": 0.987
+   }
+  },
+  "Agreement Date": {
+   "top_1": {
+    "right": 142,
+    "of": 177,
+    "share": 0.802
+   },
+   "top_3": {
+    "right": 161,
+    "of": 177,
+    "share": 0.91
+   },
+   "top_5": {
+    "right": 168,
+    "of": 177,
+    "share": 0.949
+   }
+  },
+  "Effective Date": {
+   "top_1": {
+    "right": 96,
+    "of": 149,
+    "share": 0.644
+   },
+   "top_3": {
+    "right": 128,
+    "of": 149,
+    "share": 0.859
+   },
+   "top_5": {
+    "right": 137,
+    "of": 149,
+    "share": 0.919
+   }
+  }
+ },
+ "automatic_found": {
+  "right": 39,
+  "of": 42,
+  "share": 0.929
+ },
+ "automatic_found_or_flagged": {
+  "right": 41,
+  "of": 42,
+  "share": 0.976
+ },
+ "false_alarms": {
+  "right": 1,
+  "of": 153,
+  "share": 0.007
+ },
+ "sent_to_a_person": {
+  "right": 48,
+  "of": 195,
+  "share": 0.246
+ },
+ "clear_and_right": {
+  "right": 16,
+  "of": 17,
+  "share": 0.941
+ },
+ "computable_and_clear_and_right": {
+  "right": 16,
+  "of": 24,
+  "share": 0.667
+ },
+ "filled_in_right": {
+  "every": {
+   "right": 37,
+   "of": 40,
+   "share": 0.925
+  },
+  "notice": {
+   "right": 28,
+   "of": 32,
+   "share": 0.875
+  },
+  "first_term": {
+   "right": 30,
+   "of": 35,
+   "share": 0.857
+  },
+  "start": {
+   "right": 24,
+   "of": 35,
+   "share": 0.686
+  }
+ },
+ "wrong_but_clear": {
+  "IMAGEWARESYSTEMSINC_12_20_1999-EX-10.22-MAINTENANCE AGREEMENT": {
+   "start": [
+    "1994-01-31",
+    "1993-12-10"
+   ]
+  }
+ },
+ "register_precision": {
+  "right": 317,
+  "of": 318,
+  "share": 0.997
+ },
+ "register_coverage": {
+  "right": 317,
+  "of": 452,
+  "share": 0.701
+ },
+ "register_for_a_person": 156,
+ "python": "3.12.3"
+}

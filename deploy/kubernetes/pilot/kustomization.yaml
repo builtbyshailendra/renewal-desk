@@ -1,0 +1,14 @@
+# Weeks 3 to 6: one copy, a separate namespace, the same security settings as production.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: renewal-desk-pilot
+resources: [../base]
+images: [{ name: renewal-desk, newName: registry.customer.example/renewal-desk, newTag: 1.0.0 }]
+replicas: [{ name: web, count: 1 }]
+patches:
+  - target: { kind: PodDisruptionBudget, name: web }
+    patch: |
+      $patch: delete
+      apiVersion: policy/v1
+      kind: PodDisruptionBudget
+      metadata: { name: web }

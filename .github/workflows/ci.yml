@@ -1,0 +1,77 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+# With this shell a step fails when any command in a pipe fails, so the accuracy gate can't be hidden by `tee`.
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  code:
+    name: lint, tests on PostgreSQL, web app
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env: { POSTGRES_PASSWORD: postgres }
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.12", cache: pip }
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: npm, cache-dependency-path: web/package-lock.json }
+      - run: pip install -r requirements-dev.txt
+      - run: ruff check .
+      - run: python -m pytest
+      - run: npm ci && npm run check && npm test && npm run build
+        working-directory: web
+
+  quality:
+    name: accuracy on contracts the rules weren't written on
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.12", cache: pip }
+      - run: pip install -r requirements.txt
+      - run: git clone --depth 1 https://github.com/TheAtticusProject/cuad /tmp/c && unzip -q /tmp/c/data.zip -d /tmp/cuad
+      - run: python evals/run.py /tmp/cuad --gate | tee -a "$GITHUB_STEP_SUMMARY"
+        env: { PYTHONPATH: src }
+
+  whole:
+    name: the whole service, used by two people in a browser
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.12" }
+      - run: docker compose up --build --detach --wait web worker mail || { docker compose logs; exit 1; }
+      - run: pip install playwright && playwright install --with-deps chromium
+      - run: python tests/browser.py http://localhost:8000
+      - run: docker compose logs mail | grep "Notice of non-renewal"
+      - run: docker compose exec -T web python -m renewal_desk audit
+      - if: failure()
+        run: docker compose logs
+
+  deploy:
+    name: Kubernetes files and alerts
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Get kustomize, kubeconform and promtool
+        run: |
+          curl -sSL https://github.com/kubernetes-sigs/kustomize/releases/download/kustomize%2Fv5.8.0/kustomize_v5.8.0_linux_amd64.tar.gz | tar xz kustomize
+          curl -sSL https://github.com/yannh/kubeconform/releases/latest/download/kubeconform-linux-amd64.tar.gz | tar xz kubeconform
+          curl -sSL https://github.com/prometheus/prometheus/releases/download/v3.8.0/prometheus-3.8.0.linux-amd64.tar.gz | tar xz --strip-components=1 --wildcards '*/promtool'
+      - run: for o in pilot production; do ./kustomize build deploy/kubernetes/$o | ./kubeconform -strict -summary; done
+      - run: ./promtool check rules deploy/alerts.yaml && ./promtool test rules deploy/alerts_test.yaml

@@ -1,0 +1,255 @@
+[
+ {
+  "today": "2027-01-04",
+  "reading": {
+   "renews": "automatic",
+   "every": {
+    "count": 12,
+    "unit": "month"
+   },
+   "times": null,
+   "notice": {
+    "count": 60,
+    "unit": "day"
+   },
+   "first_term": {
+    "count": 36,
+    "unit": "month"
+   },
+   "first_end": null,
+   "start": "2020-03-01",
+   "quotes": {},
+   "doubts": [],
+   "score": 0.0,
+   "reader": "rules"
+  },
+  "deadline": [
+   "2027-12-31",
+   "2028-02-29",
+   5
+  ]
+ },
+ {
+  "today": "2026-12-31",
+  "reading": {
+   "renews": "automatic",
+   "every": {
+    "count": 12,
+    "unit": "month"
+   },
+   "times": null,
+   "notice": {
+    "count": 60,
+    "unit": "day"
+   },
+   "first_term": {
+    "count": 36,
+    "unit": "month"
+   },
+   "first_end": null,
+   "start": "2020-03-01",
+   "quotes": {},
+   "doubts": [],
+   "score": 0.0,
+   "reader": "rules"
+  },
+  "deadline": [
+   "2027-12-31",
+   "2028-02-29",
+   5
+  ]
+ },
+ {
+  "today": "2027-01-04",
+  "reading": {
+   "renews": "automatic",
+   "every": {
+    "count": 60,
+    "unit": "month"
+   },
+   "times": null,
+   "notice": {
+    "count": 6,
+    "unit": "month"
+   },
+   "first_term": null,
+   "first_end": "2034-12-31",
+   "start": null,
+   "quotes": {},
+   "doubts": [],
+   "score": 0.0,
+   "reader": "rules"
+  },
+  "deadline": [
+   "2034-06-30",
+   "2034-12-31",
+   0
+  ]
+ },
+ {
+  "today": "2027-01-04",
+  "reading": {
+   "renews": "automatic",
+   "every": {
+    "count": 12,
+    "unit": "month"
+   },
+   "times": 1,
+   "notice": {
+    "count": 90,
+    "unit": "day"
+   },
+   "first_term": {
+    "count": 12,
+    "unit": "month"
+   },
+   "first_end": null,
+   "start": "2020-03-01",
+   "quotes": {},
+   "doubts": [],
+   "score": 0.0,
+   "reader": "rules"
+  },
+  "deadline": null
+ },
+ {
+  "today": "2027-02-01",
+  "reading": {
+   "renews": "automatic",
+   "every": {
+    "count": 1,
+    "unit": "month"
+   },
+   "times": null,
+   "notice": {
+    "count": 15,
+    "unit": "day"
+   },
+   "first_term": {
+    "count": 1,
+    "unit": "month"
+   },
+   "first_end": null,
+   "start": "2019-01-31",
+   "quotes": {},
+   "doubts": [],
+   "score": 0.0,
+   "reader": "rules"
+  },
+  "deadline": [
+   "2027-02-12",
+   "2027-02-27",
+   96
+  ]
+ },
+ {
+  "today": "2027-01-04",
+  "reading": {
+   "renews": "automatic",
+   "every": {
+    "count": 12,
+    "unit": "month"
+   },
+   "times": null,
+   "notice": {
+    "count": 3,
+    "unit": "month"
+   },
+   "first_term": {
+    "count": 12,
+    "unit": "month"
+   },
+   "first_end": null,
+   "start": "2016-02-29",
+   "quotes": {},
+   "doubts": [],
+   "score": 0.0,
+   "reader": "rules"
+  },
+  "deadline": [
+   "2027-11-27",
+   "2028-02-27",
+   11
+  ]
+ },
+ {
+  "today": "2027-01-04",
+  "reading": {
+   "renews": "automatic",
+   "every": null,
+   "times": null,
+   "notice": null,
+   "first_term": {
+    "count": 24,
+    "unit": "month"
+   },
+   "first_end": null,
+   "start": "2026-06-01",
+   "quotes": {},
+   "doubts": [],
+   "score": 0.0,
+   "reader": "rules"
+  },
+  "deadline": [
+   "2028-05-31",
+   "2028-05-31",
+   0
+  ]
+ },
+ {
+  "today": "2027-01-04",
+  "reading": {
+   "renews": "automatic",
+   "every": {
+    "count": 12,
+    "unit": "month"
+   },
+   "times": null,
+   "notice": {
+    "count": 30,
+    "unit": "day"
+   },
+   "first_term": {
+    "count": 12,
+    "unit": "month"
+   },
+   "first_end": null,
+   "start": null,
+   "quotes": {},
+   "doubts": [],
+   "score": 0.0,
+   "reader": "rules"
+  },
+  "deadline": null
+ },
+ {
+  "today": "2027-01-04",
+  "reading": {
+   "renews": "automatic",
+   "every": {
+    "count": 24,
+    "unit": "month"
+   },
+   "times": null,
+   "notice": {
+    "count": 180,
+    "unit": "day"
+   },
+   "first_term": {
+    "count": 120,
+    "unit": "month"
+   },
+   "first_end": null,
+   "start": "1998-07-01",
+   "quotes": {},
+   "doubts": [],
+   "score": 0.0,
+   "reader": "rules"
+  },
+  "deadline": [
+   "2028-01-02",
+   "2028-06-30",
+   10
+  ]
+ }
+]

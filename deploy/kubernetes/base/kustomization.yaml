@@ -1,0 +1,8 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources: [app.yaml]
+labels:
+  - pairs: { app.kubernetes.io/name: renewal-desk }
+configMapGenerator:
+  - name: settings
+    literals: [READER=rules, MAIL_URL=http://mail:9000/messages, TIMEZONE=Europe/London]

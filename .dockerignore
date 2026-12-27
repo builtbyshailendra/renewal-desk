@@ -1,0 +1,10 @@
+**
+!src
+!web
+web/node_modules
+web/dist
+web/demo
+web/src/demo-data.json
+!requirements.txt
+!scripts/mail_stub.py
+**/__pycache__

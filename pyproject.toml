@@ -1,0 +1,30 @@
+[project]
+name = "renewal-desk"
+version = "1.0.0"
+description = "Finds the last day you can stop a contract from renewing itself, and proves it"
+requires-python = ">=3.12"
+license = "MIT"
+dynamic = ["dependencies"]
+
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+packages = ["renewal_desk"]
+package-data = { renewal_desk = ["*.sql", "*.npz"] }
+
+[tool.setuptools.dynamic]
+dependencies = { file = "requirements.txt" }
+
+[tool.pytest.ini_options]
+pythonpath = ["src", "tests"]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 200
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+ignore = ["E501", "B008"]

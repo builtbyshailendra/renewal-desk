@@ -1,0 +1,130 @@
+# The secret `renewal-desk` comes from the customer's own secret store: DATABASE_URL, SECRET, USERS, and ANTHROPIC_API_KEY if READER isn't "rules".
+apiVersion: v1
+kind: ServiceAccount
+metadata: { name: renewal-desk }
+automountServiceAccountToken: false
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: web, labels: { part: web } }
+spec:
+  replicas: 2
+  selector: { matchLabels: { part: web } }
+  strategy: { rollingUpdate: { maxUnavailable: 0, maxSurge: 1 } }
+  template:
+    metadata:
+      labels: { part: web }
+      annotations: { prometheus.io/scrape: "true", prometheus.io/port: "8000", prometheus.io/path: /metrics }
+    spec:
+      serviceAccountName: renewal-desk
+      securityContext: { runAsNonRoot: true, runAsUser: 10001, seccompProfile: { type: RuntimeDefault } }
+      containers:
+        - name: web
+          image: renewal-desk
+          envFrom: [{ configMapRef: { name: settings } }, { secretRef: { name: renewal-desk } }]
+          ports: [{ name: http, containerPort: 8000 }]
+          readinessProbe: { httpGet: { path: /readyz, port: http }, periodSeconds: 5 }
+          livenessProbe: { httpGet: { path: /healthz, port: http }, periodSeconds: 10, failureThreshold: 6 }
+          resources: { requests: { cpu: 100m, memory: 256Mi }, limits: { memory: 512Mi } }
+          securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }
+          lifecycle: { preStop: { exec: { command: [sleep, "5"] } } }
+          volumeMounts: [{ name: tmp, mountPath: /tmp }]
+      volumes: [{ name: tmp, emptyDir: {} }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: worker, labels: { part: worker } }
+spec:
+  replicas: 1
+  selector: { matchLabels: { part: worker } }
+  template:
+    metadata: { labels: { part: worker } }
+    spec:
+      serviceAccountName: renewal-desk
+      securityContext: { runAsNonRoot: true, runAsUser: 10001, seccompProfile: { type: RuntimeDefault } }
+      containers:
+        - name: worker
+          image: renewal-desk
+          command: [python, -m, renewal_desk, work]
+          envFrom: [{ configMapRef: { name: settings } }, { secretRef: { name: renewal-desk } }]
+          resources: { requests: { cpu: 50m, memory: 192Mi }, limits: { memory: 384Mi } }
+          securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }
+          volumeMounts: [{ name: tmp, mountPath: /tmp }]
+      volumes: [{ name: tmp, emptyDir: {} }]
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata: { name: remind }
+spec:
+  schedule: "15 6 * * *"
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 43200 # a missed morning still runs later that day
+  jobTemplate:
+    spec:
+      backoffLimit: 3
+      template:
+        metadata: { labels: { part: remind } }
+        spec:
+          restartPolicy: Never
+          serviceAccountName: renewal-desk
+          securityContext: { runAsNonRoot: true, runAsUser: 10001, seccompProfile: { type: RuntimeDefault } }
+          containers:
+            - name: remind
+              image: renewal-desk
+              command: [python, -m, renewal_desk, remind]
+              envFrom: [{ configMapRef: { name: settings } }, { secretRef: { name: renewal-desk } }]
+              resources: { requests: { cpu: 50m, memory: 192Mi }, limits: { memory: 384Mi } }
+              securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }
+              volumeMounts: [{ name: tmp, mountPath: /tmp }]
+          volumes: [{ name: tmp, emptyDir: {} }]
+---
+# Run before each release: `kubectl delete job migrate --ignore-not-found`, then apply.
+apiVersion: batch/v1
+kind: Job
+metadata: { name: migrate }
+spec:
+  backoffLimit: 5
+  template:
+    metadata: { labels: { part: migrate } }
+    spec:
+      restartPolicy: OnFailure
+      serviceAccountName: renewal-desk
+      securityContext: { runAsNonRoot: true, runAsUser: 10001, seccompProfile: { type: RuntimeDefault } }
+      containers:
+        - name: migrate
+          image: renewal-desk
+          command: [python, -m, renewal_desk, migrate]
+          envFrom: [{ configMapRef: { name: settings } }, { secretRef: { name: renewal-desk } }]
+          resources: { requests: { cpu: 50m, memory: 128Mi }, limits: { memory: 256Mi } }
+          securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }
+          volumeMounts: [{ name: tmp, mountPath: /tmp }]
+      volumes: [{ name: tmp, emptyDir: {} }]
+---
+apiVersion: v1
+kind: Service
+metadata: { name: web }
+spec:
+  selector: { part: web }
+  ports: [{ name: http, port: 80, targetPort: http }]
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata: { name: web }
+spec:
+  minAvailable: 1
+  selector: { matchLabels: { part: web } }
+---
+# Contracts stay inside: pods may only talk to DNS, the database and the mail gateway.
+# With READER=claude or both, the customer has to add a rule for the Anthropic API on purpose.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: { name: only-what-is-needed }
+spec:
+  podSelector: {}
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - ports: [{ port: 8000 }]
+  egress:
+    - ports: [{ port: 53, protocol: UDP }, { port: 53, protocol: TCP }]
+    - to: [{ podSelector: {} }, { namespaceSelector: { matchLabels: { renewal-desk/allowed: "true" } } }]
+      ports: [{ port: 5432 }, { port: 9000 }]

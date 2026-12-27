@@ -1,0 +1,12 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: renewal-desk
+resources: [../base, ingress.yaml]
+images: [{ name: renewal-desk, newName: registry.customer.example/renewal-desk, newTag: 1.0.0 }]
+replicas: [{ name: web, count: 3 }]
+patches:
+  - target: { kind: Deployment, name: web }
+    patch: |
+      - op: add
+        path: /spec/template/spec/topologySpreadConstraints
+        value: [{ maxSkew: 1, topologyKey: topology.kubernetes.io/zone, whenUnsatisfiable: ScheduleAnyway, labelSelector: { matchLabels: { part: web } } }]
