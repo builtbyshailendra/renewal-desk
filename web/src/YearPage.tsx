@@ -52,7 +52,7 @@ export function YearPage({ contracts, go }: { contracts: Contract[] | null; go: 
           <tbody>
             {list.slice(0, shown).map((c) => (
               <tr key={c.id} onClick={() => go(`c${c.id}`)}>
-                <td className="when">{c.deadline ? <><b>{sayDay(c.deadline.notice_by)}</b><small className={c.deadline.days_left <= 31 ? "urgent" : ""}>{c.deadline.days_left === 0 ? "today" : `${c.deadline.days_left} days left`}</small></> : <span className="quiet">Not known</span>}</td>
+                <td className="when">{c.deadline ? <><b>{sayDay(c.deadline.notice_by)}</b><small className={c.deadline.days_left <= 31 ? "urgent" : ""}>{c.deadline.days_left === 0 ? "today" : `${c.deadline.days_left} ${c.deadline.days_left === 1 ? "day" : "days"} left`}</small></> : <span className="quiet">Not known</span>}</td>
                 <td><a href={`#c${c.id}`} onClick={(e) => { e.stopPropagation(); go(`c${c.id}`); }}>{c.name}</a></td>
                 <td>{c.owner ?? <span className="quiet">Not in the register</span>}</td>
                 <td className="num">{money(c.yearly_value)}</td>

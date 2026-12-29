@@ -96,7 +96,7 @@ function Check({ c, may, focus, save }: { c: Opened; may: boolean; focus: (q: st
     <section className="check">
       <div className={d && d.days_left <= 31 ? "answer urgent" : "answer"}>
         {v.renews !== "automatic" ? <p><b>No deadline</b> It doesn't renew by itself.</p>
-          : d ? <><p>Last day to say no</p><b>{sayDay(d.notice_by)}</b><p>{d.days_left} days from today</p></>
+          : d ? <><p>Last day to say no</p><b>{sayDay(d.notice_by)}</b><p>{d.days_left === 1 ? "tomorrow" : `${d.days_left} days from today`}</p></>
           : <p><b>No deadline yet</b> Fill in what's missing.</p>}
       </div>
       {!c.confirmed && r.doubts.length > 0 && <div className="doubts"><h2>Check these first</h2><ul>{r.doubts.map((x) => <li key={x}>{x}</li>)}</ul></div>}

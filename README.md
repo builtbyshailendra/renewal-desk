@@ -4,7 +4,7 @@
 
 **Finds the last day you can stop a contract from renewing itself, shows the sentence that proves it, and makes two people agree before a letter goes out.**
 
-A complete forward deployed engagement: discovery, decomposition, a working service, an honest measurement, a rollout plan and a handover.
+A complete forward deployed engagement: discovery, decomposition, a working service, an honest measurement, a rollout plan and a handover. **[Try it in your browser.](https://builtbyshailendra.github.io/renewal-desk/)**
 
 ![The year ahead: every deadline on one strip](docs/img/year.jpg)
 
@@ -58,7 +58,7 @@ flowchart LR
 docker compose up --build
 ```
 
-**Without a database:** build the demo, one HTML file with the real readings inside. It opens from your disk, even offline.
+**Without a database:** the [demo](https://builtbyshailendra.github.io/renewal-desk/) is one HTML file with the real readings inside. It also opens from your disk, even offline, if you build it yourself.
 
 ```bash
 cd web && npm ci && npm run build:demo && open demo/demo.html
