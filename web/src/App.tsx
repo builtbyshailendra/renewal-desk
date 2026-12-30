@@ -52,6 +52,7 @@ export function App({ desk, people, switchTo, first, study }: Props) {
       {desk.demo && (
         <footer>
           <p>The contracts are real and public: the <a href="https://www.atticusprojectai.org/cuad" target="_blank" rel="noreferrer">CUAD</a> dataset by The Atticus Project, CC BY 4.0. The customer, the owners and all money values are made up. Dates assume that nobody has ended a contract. Everything you do here stays in this page, and a reload starts over.</p>
+          <p>Made by <a href="https://builtbyshailendra.github.io/">Shailendra Singh</a>. <a href="https://github.com/builtbyshailendra/renewal-desk">The code and all papers of the project</a>, from the first talk to the handover, are on GitHub.</p>
         </footer>
       )}
     </>
